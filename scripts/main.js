@@ -1,13 +1,10 @@
-// Fracture из Mindustry, коммит a526c2e8db (27.12.2021), перенесено на API v8.
-// имя блока без префикса мода: просто "fracture"
 const mod = Vars.mods.getMod("erekir-fracture");
 Vars.content.setCurrentMod(null);
-// свой displayDescription: без строки "Модификация: ..." под описанием
 const fracture = extend(ItemTurret, "fracture", {
     displayDescription(){ return this.description; }
 });
 Vars.content.setCurrentMod(mod);
-fracture.minfo.mod = mod; // чтобы игра всё равно сгенерировала контур и иконки
+fracture.minfo.mod = mod;
 
 const flame = extend(ContinuousFlameBulletType, {});
 flame.damage = 65;
@@ -25,7 +22,7 @@ flame.hitColor = Items.tungsten.color;
 flame.continuous = false;
 flame.ammoMultiplier = 4;
 flame.pierce = true;
-flame.pierceArmor = false; // в 2021 этого свойства у пламени не было
+flame.pierceArmor = false;
 flame.knockback = 4;
 flame.status = StatusEffects.slow;
 flame.lifetime = 19;
@@ -58,35 +55,30 @@ fracture.inaccuracy = 0;
 fracture.shootY = 4;
 fracture.shake = 1;
 fracture.recoil = 2.5;
-fracture.recoilTime = 10;   // старое restitution = 0.1
-fracture.cooldownTime = 25; // старое cooldown = 0.04
+fracture.recoilTime = 10;
+fracture.cooldownTime = 25;
 fracture.outlineColor = Pal.darkOutline;
 fracture.envEnabled |= Env.space;
-fracture.shootSound = Sounds.shootFlame; // огненный залп, как у Scorch
+fracture.shootSound = Sounds.shootFlame;
 
-// водяное охлаждение: 150% скорости стрельбы (1 + 10/60 * 0.4 * 7.5 = 1.5), расход 10 воды/с
 fracture.liquidCapacity = 10;
 fracture.coolantMultiplier = 7.5;
 fracture.coolant = fracture.consume(new ConsumeLiquid(Liquids.water, 10 / 60));
 
-// порядок в базе данных и меню строительства: ставим перед Diffuse
 const blocks = Vars.content.blocks();
 blocks.remove(fracture, true);
 blocks.insert(blocks.indexOf(Blocks.diffuse, true), fracture);
-// id обязан совпадать с позицией в списке
 for(let i = 0; i < blocks.size; i++) blocks.get(i).id = i;
 
 fracture.shownPlanets.add(Planets.erekir);
 fracture.databaseTabs.add(Planets.erekir);
 
-// древо технологий: Breach -> Fracture -> Diffuse ("Разброс")
 Events.on(ContentInitEvent, () => {
     const node = new TechTree.TechNode(Blocks.breach.techNode, fracture, fracture.researchRequirements());
     const diffuse = Blocks.diffuse.techNode;
     diffuse.parent.children.remove(diffuse);
     diffuse.parent = node;
     node.children.add(diffuse);
-    // пересчитать глубину всей перенесённой ветки
     const deepen = n => {
         n.depth = n.parent.depth + 1;
         n.children.each(c => deepen(c));
@@ -94,8 +86,6 @@ Events.on(ContentInitEvent, () => {
     deepen(diffuse);
 });
 
-// router: игра не читает bundle_router.properties из модов (своего файла для router у неё нет),
-// поэтому заменяем буквы на значки маршрутизатора сами
 if(Core.settings.getString("locale") == "router"){
     const toRouter = s => String(s).replace(/\S/g, String.fromCharCode(63630));
     fracture.localizedName = toRouter("Fracture");
