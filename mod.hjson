@@ -1,0 +1,8 @@
+name: "erekir-fracture"
+displayName: "Erekir Fracture"
+author: "Lainoy"
+description: "Bring back Fracture turret to the game"
+version: "1.0"
+minGameVersion: "154"
+subtitle: "Cut Erekir turret"
+hidden: false
