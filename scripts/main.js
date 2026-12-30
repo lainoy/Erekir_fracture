@@ -93,6 +93,14 @@ Events.run(Trigger.update, () => {
     if(!Vars.net.active()) fracture.buildVisibility = BuildVisibility.shown;
     centerRadar(); // <- положение радара в древе
 });
+
+// Trigger.update может не сработать после выхода в меню.
+// При переходе в меню после отключения от сервера сразу возвращаем Fracture перед Diffuse.
+Events.on(StateChangeEvent, event => {
+    if(event.to == mindustry.core.GameState.State.menu && !Vars.net.active()){
+        setOrder(true);
+    }
+});
 function serverHandler(){
     Vars.netServer.addPacketHandler("fracture-check", (player, text) => Call.clientPacketReliable(player.con, "fracture-ok", ""));
 }
