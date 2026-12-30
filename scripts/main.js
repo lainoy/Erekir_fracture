@@ -83,6 +83,9 @@ function setOrder(move){
     for(let i = 0; i < blocks.size; i++) blocks.get(i).id = i;
 }
 
+// Сразу выставляем порядок при загрузке мода, не ждём первого Trigger.update.
+setOrder(!Vars.net.active());
+
 // на сервере без мода турель прячется; сервер с модом отвечает, и она появляется
 Events.run(Trigger.update, () => {
     if(!Vars.headless) setOrder(!Vars.net.active());
