@@ -49,6 +49,7 @@ draw.parts.add(glow);
 fracture.drawer = draw;
 
 fracture.size = 2;
+fracture.squareSprite = false;
 fracture.health = 1680;
 fracture.range = 90;
 fracture.reload = 25;
