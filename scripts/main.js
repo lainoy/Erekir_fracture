@@ -94,6 +94,20 @@ Events.on(ContentInitEvent, () => {
     deepen(diffuse);
 });
 
+function centerRadar(){
+    if(Vars.headless || Vars.ui == null || Vars.ui.research == null || !Vars.ui.research.isShown()) return;
+    let breach = null, radar = null;
+    Vars.ui.research.nodes.each(n => {
+        if(n.node.content == Blocks.breach) breach = n;
+        if(n.node.content == Blocks.radar) radar = n;
+    });
+    // ГЛАВНАЯ СТРОКА: чтобы сдвинуть вправо, напишите breach.x + 70, влево: breach.x - 70
+    if(breach != null && radar != null) radar.x = breach.x;
+}
+
+Events.run(Trigger.update, () => {
+    centerRadar();
+});
 // router: игра не читает bundle_router.properties из модов (своего файла для router у неё нет),
 // поэтому заменяем буквы на значки маршрутизатора сами
 if(Core.settings.getString("locale") == "router"){
