@@ -70,12 +70,54 @@ fracture.liquidCapacity = 10;
 fracture.coolantMultiplier = 7.5;
 fracture.coolant = fracture.consume(new ConsumeLiquid(Liquids.water, 10 / 60));
 
-// порядок в базе данных и меню строительства: ставим перед Diffuse
+// порядок в базе данных и меню: Fracture перед Diffuse.
+// Только в одиночной игре: по сети номера блоков должны быть ванильными (мод скрытый, hidden: true)
 const blocks = Vars.content.blocks();
-blocks.remove(fracture, true);
-blocks.insert(blocks.indexOf(Blocks.diffuse, true), fracture);
-// id обязан совпадать с позицией в списке
-for(let i = 0; i < blocks.size; i++) blocks.get(i).id = i;
+let moved = false;
+function setOrder(move){
+    if(move == moved) return;
+    moved = move;
+    blocks.remove(fracture, true);
+    if(move) blocks.insert(blocks.indexOf(Blocks.diffuse, true), fracture);
+    else blocks.add(fracture);
+    for(let i = 0; i < blocks.size; i++) blocks.get(i).id = i;
+}
+
+// на сервере без мода турель прячется; сервер с модом отвечает, и она появляется
+Events.run(Trigger.update, () => {
+    if(!Vars.headless) setOrder(!Vars.net.active());
+    if(!Vars.net.active()) fracture.buildVisibility = BuildVisibility.shown;
+    centerRadar(); // <- положение радара в древе
+});
+function serverHandler(){
+    Vars.netServer.addPacketHandler("fracture-check", (player, text) => Call.clientPacketReliable(player.con, "fracture-ok", ""));
+}
+Events.on(ServerLoadEvent, () => serverHandler());
+Events.on(ClientLoadEvent, () => {
+    serverHandler(); // для игры, которую создал сам игрок
+    Vars.netClient.addPacketHandler("fracture-ok", text => { fracture.buildVisibility = BuildVisibility.shown; });
+});
+Events.on(WorldLoadEvent, () => {
+    if(!Vars.net.client()) return;
+    fracture.buildVisibility = BuildVisibility.hidden;
+    Time.runTask(60, () => Call.serverPacketReliable("fracture-check", ""));
+});
+
+// ===== ПОЛОЖЕНИЕ РАДАРА В ДРЕВЕ ТЕХНОЛОГИЙ (начало) =====
+// Эта функция ставит Radar ровно по центру над Breach.
+// Горизонталь задаёт строка "radar.x = breach.x" внутри неё.
+// Функция вызывается строкой centerRadar(); выше, в Events.run(Trigger.update, ...)
+function centerRadar(){
+    if(Vars.headless || Vars.ui == null || Vars.ui.research == null || !Vars.ui.research.isShown()) return;
+    let breach = null, radar = null;
+    Vars.ui.research.nodes.each(n => {
+        if(n.node.content == Blocks.breach) breach = n;
+        if(n.node.content == Blocks.radar) radar = n;
+    });
+    // ГЛАВНАЯ СТРОКА: чтобы сдвинуть вправо, напишите breach.x + 70, влево: breach.x - 70
+    if(breach != null && radar != null) radar.x = breach.x;
+}
+// ===== ПОЛОЖЕНИЕ РАДАРА (конец) =====
 
 fracture.shownPlanets.add(Planets.erekir);
 fracture.databaseTabs.add(Planets.erekir);
@@ -95,20 +137,6 @@ Events.on(ContentInitEvent, () => {
     deepen(diffuse);
 });
 
-function centerRadar(){
-    if(Vars.headless || Vars.ui == null || Vars.ui.research == null || !Vars.ui.research.isShown()) return;
-    let breach = null, radar = null;
-    Vars.ui.research.nodes.each(n => {
-        if(n.node.content == Blocks.breach) breach = n;
-        if(n.node.content == Blocks.radar) radar = n;
-    });
-    // ГЛАВНАЯ СТРОКА: чтобы сдвинуть вправо, напишите breach.x + 70, влево: breach.x - 70
-    if(breach != null && radar != null) radar.x = breach.x;
-}
-
-Events.run(Trigger.update, () => {
-    centerRadar();
-});
 // router: игра не читает bundle_router.properties из модов (своего файла для router у неё нет),
 // поэтому заменяем буквы на значки маршрутизатора сами
 if(Core.settings.getString("locale") == "router"){
