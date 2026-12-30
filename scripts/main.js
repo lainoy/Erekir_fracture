@@ -81,11 +81,7 @@ fracture.databaseTabs.add(Planets.erekir);
 
 // древо технологий: Breach -> Fracture -> Diffuse ("Разброс")
 Events.on(ContentInitEvent, () => {
-    const node = new TechTree.TechNode(
-    Blocks.breach.techNode,
-    fracture,
-    Seq.with(new TechTree.OnSector(SectorPresets.aegis), ...fracture.researchRequirements())
-);
+    const node = new TechTree.TechNode(Blocks.breach.techNode, fracture, fracture.researchRequirements());
     const diffuse = Blocks.diffuse.techNode;
     diffuse.parent.children.remove(diffuse);
     diffuse.parent = node;
