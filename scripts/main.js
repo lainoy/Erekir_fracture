@@ -73,13 +73,14 @@ fracture.coolant = fracture.consume(new ConsumeLiquid(Liquids.water, 10 / 60));
 // порядок в базе данных и меню: Fracture перед Diffuse.
 // Только в одиночной игре: по сети номера блоков должны быть ванильными (мод скрытый, hidden: true)
 const blocks = Vars.content.blocks();
-let moved = false;
 function setOrder(move){
-    if(move == moved) return;
-    moved = move;
+    const target = move ? blocks.indexOf(Blocks.diffuse, true) : blocks.size - 1;
+    if(blocks.indexOf(fracture, true) == target) return;
+
     blocks.remove(fracture, true);
     if(move) blocks.insert(blocks.indexOf(Blocks.diffuse, true), fracture);
     else blocks.add(fracture);
+
     for(let i = 0; i < blocks.size; i++) blocks.get(i).id = i;
 }
 
