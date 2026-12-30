@@ -34,7 +34,7 @@ flame.collidesAir = true;
 const pow = new Interp.PowIn(1.6);
 flame.lengthInterp = new Interp({ apply: f => pow.apply(1 - f) });
 
-fracture.requirements = ItemStack.with(Items.beryllium, 10, Items.graphite, 30, Items.silicon, 35);
+fracture.requirements = ItemStack.with(Items.graphite, 30, Items.silicon, 35, Items.beryllium, 10);
 fracture.category = Category.turret;
 fracture.buildVisibility = BuildVisibility.shown;
 fracture.ammo(Items.graphite, flame);
