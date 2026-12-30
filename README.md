@@ -6,6 +6,8 @@ A Mindustry (v8) mod that restores **Fracture**, a turret cut from Erekir during
 - Water cooling: 150% fire rate.
 - Tech tree: Breach → Fracture → Diffuse.
 
+Do not try play this mode on public servers
+
 ## Install
 Mods → Import mod → Import from GitHub, or download the zip and use Import file.
 
