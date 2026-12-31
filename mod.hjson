@@ -5,4 +5,3 @@ description: "Bring back Fracture turret to the game"
 version: "1.1"
 minGameVersion: "154"
 subtitle: "Cut Erekir turret"
-hidden: false
